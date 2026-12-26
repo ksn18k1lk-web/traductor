@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+...<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ed">
+<title>Mi Traductor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px 36px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f3ed;color:#292821}
+.app{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:13px;margin:8px 2px 22px}
+.logo{width:48px;height:48px;border-radius:16px;background:#315b4b;color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
+h1{font-size:25px;margin:0}
+header p{margin:2px 0;color:#6b6a60}
+header span{color:#315b4b;font-weight:800}
+.conversation,.manual{background:#fff;border:1px solid #e8e3d9;border-radius:22px;padding:18px;margin:14px 0}
+h2{font-size:19px;margin:0 0 4px}
+.section-top{display:flex;justify-content:space-between;align-items:center}
+.section-top p,.tip,footer{font-size:13px;color:#77766d;margin:0}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#c9c6bd}
+.live-dot.on{background:#23945e;box-shadow:0 0 0 5px #23945e1a}
+.direction{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 12px}
+.direction-btn{border:1px solid #e3dfd6;background:#faf9f6;border-radius:12px;padding:11px 8px;font-size:13px;color:#514f47;cursor:pointer;font:inherit}
+.direction-btn.active{border-color:#315b4b;background:#edf4ef;color:#234737;font-weight:700}
+.primary{background:#315b4b;color:#fff;border:0;border-radius:13px;padding:13px 18px;font-weight:700;cursor:pointer;font:inherit}
+.primary:disabled{opacity:.55}
+.big{width:100%;font-size:17px;padding:16px}
+.status{font-size:13px;color:#77766d;min-height:18px;margin:10px 1px}
+.speech-card{background:#f8f7f3;border-radius:14px;padding:12px 14px;margin:10px 0}
+.speech-card.translated{background:#edf4ef}
+.small-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#77766d;font-weight:700}
+.speech-card p{margin:6px 0 2px;line-height:1.45;min-height:22px;overflow-wrap:anywhere}
+.text-btn{border:0;background:transparent;color:#315b4b;padding:8px 0 0;font-size:13px;cursor:pointer;font:inherit}
+.text-btn:disabled{opacity:.4}
+.language-row{display:flex;gap:8px;align-items:center;margin:14px 0}
+.language-row select{flex:1;min-width:0;background:#f8f7f3;border:1px solid #e3dfd6;border-radius:10px;padding:11px;font:inherit}
+.swap{border:1px solid #e3dfd6;background:#fff;border-radius:10px;padding:8px 13px;font-size:20px;color:#315b4b;cursor:pointer;font:inherit}
+textarea{width:100%;min-height:100px;resize:vertical;border:1px solid #e3dfd6;border-radius:13px;padding:13px;background:#fcfbf9;line-height:1.4;font:inherit}
+.actions{display:flex;gap:9px;margin:10px 0}
+.actions button{flex:1;border:1px solid #e3dfd6;background:#fff;border-radius:12px;padding:11px;cursor:pointer;font:inherit}
+.actions .primary{flex:1;background:#315b4b;color:#fff;border:0}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8f7f3;border-radius:13px;padding:14px;min-height:55px;line-height:1.45}
+footer{text-align:center;line-height:1.5;padding:4px 16px 0}
+@media(max-width:390px){.direction-btn{font-size:12px}.conversation,.manual{padding:15px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="logo">Mi</div><div><h1>Mi Traductor</h1><p>Русский <span>↔</span> Español</p></div></header>
+<section class="conversation">
+<div class="section-top"><div><h2>Разговор</h2><p>Скажи фразу — перевод прозвучит вслух.</p></div><span class="live-dot" id="liveDot"></span></div>
+<div class="direction"><button id="esToRu" class="direction-btn active" type="button">🇪🇸 Испанский → русский</button><button id="ruToEs" class="direction-btn" type="button">🇷🇺 Русский → испанский</button></div>
+<button id="liveBtn" class="primary big" type="button">🎙 Начать разговор</button>
+<p id="liveStatus" class="status">Остановлено. Выбери, кто сейчас говорит.</p>
+<div class="speech-card"><span class="small-label">Распознано</span><p id="heardText">Здесь появится услышанная фраза.</p></div>
+<div class="speech-card translated"><span class="small-label">Перевод</span><p id="liveTranslation">Здесь появится перевод.</p><button id="repeatBtn" class="text-btn" type="button" disabled>🔊 Повторить перевод</button></div>
+<p class="tip">Для ответа второго человека нажми другую языковую кнопку.</p>
+</section>
+<section class="manual">
+<h2>Текстовый перевод</h2>
+<div class="language-row"><select id="sourceLang"><option value="ru">Русский</option><option value="es">Español</option></select><button id="swapBtn" class="swap" type="button">⇄</button><select id="targetLang"><option value="es">Español</option><option value="ru">Русский</option></select></div>
+<textarea id="sourceText" maxlength="4000" placeholder="Напиши или вставь текст…"></textarea>
+<div class="actions"><button id="translateBtn" class="primary" type="button">Перевести</button><button id="dictateBtn" type="button">🎙 Диктовать</button></div>
+<div class="result" id="result">Здесь появится перевод.</div>
+<div class="actions"><button id="speakBtn" type="button">🔊 Прослушать</button><button id="copyBtn" type="button">Копировать</button></div>
+<p id="manualStatus" class="status"></p>
+</section>
+<footer>Голос использует возможности браузера и телефона. Для микрофона нужен HTTPS.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let direction='es-ru';
+let recognition=null;
+let listening=false;
+let startFailures=0;
+let lastLiveTranslation='';
+let lastLiveLang='ru-RU';
+let lastManualTranslation='';
+let lastManualLang='es-ES';
+const langTag=c=>c==='es'?'es-ES':'ru-RU';
+const langLabel=c=>c==='es'?'испанский':'русский';
+function directionParts(v){return v==='es-ru'?{source:'es',target:'ru',speech:'es-ES'}:{source:'ru',target:'es',speech:'ru-RU'};}
+function setDirection(v){direction=v;$('esToRu').classList.toggle('active',v==='es-ru');$('ruToEs').classList.toggle('active',v==='ru-es');$('sourceLang').value=v==='ru-es'?'ru':'es';$('targetLang').value=v==='ru-es'?'es':'ru';if(listening)restartRecognition();}
+$('esToRu').addEventListener('click',()=>setDirection('es-ru'));
+$('ruToEs').addEventListener('click',()=>setDirection('ru-es'));
+$('swapBtn').addEventListener('click',()=>{setDirection($('sourceLang').value==='ru'?'es-ru':'ru-es');});
+async function translate(text,source,target){
+if(source===target)return text;
+const url=new URL('https://api.mymemory.translated.net/get');
+url.searchParams.set('q',text);
+url.searchParams.set('langpair',source+'|'+target);
+const r=await fetch(url);
+if(!r.ok)throw new Error('Сервис перевода недоступен. Попробуй ещё раз.');
+const data=await r.json();
+const t=data&&data.responseData&&data.responseData.translatedText;
+if(!t||Number(data.responseStatus)>=400)throw new Error('Не удалось перевести. Попробуй ещё раз.');
+return t.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+}
+if('speechSynthesis' in window){
+window.speechSynthesis.getVoices();
+window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener('voiceschanged',()=>window.speechSynthesis.getVoices());
+}
+function pickVoice(lang){
+const prefix=lang.slice(0,2).toLowerCase();
+const voices=window.speechSynthesis.getVoices()||[];
+return voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(prefix))||null;
+}
+function speak(text,lang){
+if(!('speechSynthesis' in window))throw new Error('Озвучивание не поддерживается браузером.');
+if(!text)return;
+const synth=window.speechSynthesis;
+synth.cancel();
+const u=new SpeechSynthesisUtterance(text);
+u.lang=lang;u.rate=1;
+const v=pickVoice(lang);
+if(v)u.voice=v;
+setTimeout(()=>synth.speak(u),60);
+}
+function getRecognition(){return window.SpeechRecognition||window.webkitSpeechRecognition;}
+function stopConversation(msg){
+if(msg===undefined)msg='Разговор остановлен.';
+listening=false;startFailures=0;
+$('liveBtn').textContent='🎙 Начать разговор';
+$('liveDot').classList.remove('on');
+$('liveStatus').textContent=msg;
+if(recognition){const old=recognition;recognition=null;old.onend=null;old.onerror=null;try{old.stop();}catch(e){}}
+}
+function makeRecognition(){
+const SR=getRecognition();
+if(!SR){$('liveStatus').textContent='Распознавание речи недоступно в этом браузере. Используй Chrome на Android или на компьютере.';return null;}
+const r=new SR();
+r.lang=directionParts(direction).speech;
+r.interimResults=false;
+r.continuous=false;
+r.maxAlternatives=1;
+r.onstart=()=>{if(listening)$('liveStatus').textContent='Слушаю '+langLabel(directionParts(direction).source)+'…';};
+r.onresult=async e=>{
+const phrase=e.results&&e.results[0]&&e.results[0][0]&&e.results[0][0].transcript&&e.results[0][0].transcript.trim();
+if(!phrase)return;
+$('heardText').textContent=phrase;
+$('liveStatus').textContent='Перевожу…';
+try{
+const d=directionParts(direction);
+const translated=await translate(phrase,d.source,d.target);
+lastLiveTranslation=translated;
+lastLiveLang=langTag(d.target);
+$('liveTranslation').textContent=translated;
+$('repeatBtn').disabled=false;
+speak(translated,lastLiveLang);
+if(listening)$('liveStatus').textContent='Готово. Слушаю следующую фразу…';
+}catch(err){$('liveStatus').textContent=err.message;}
+};
+r.onerror=e=>{
+if(e.error==='not-allowed'||e.error==='service-not-allowed')stopConversation('Нет доступа к микрофону. Разреши его для сайта.');
+else if(e.error==='network')$('liveStatus').textContent='Нет сети для распознавания речи.';
+else if(e.error!=='no-speech'&&e.error!=='aborted')$('liveStatus').textContent='Не удалось распознать речь. Попробуй ещё раз.';
+};
+r.onend=()=>{recognition=null;if(listening)setTimeout(()=>{if(listening&&!recognition)startRecognition();},350);};
+return r;
+}
+function startRecognition(){
+if(!listening||recognition)return;
+const r=makeRecognition();
+if(!r){listening=false;$('liveBtn').textContent='🎙 Начать разговор';$('liveDot').classList.remove('on');return;}
+recognition=r;
+try{r.start();startFailures=0;}
+catch(e){recognition=null;startFailures++;if(startFailures<5)setTimeout(()=>{if(listening)startRecognition();},600);else stopConversation('Не удалось запустить микрофон.');}
+}
+function restartRecognition(){
+if(recognition){const old=recognition;recognition=null;old.onend=()=>{if(listening)startRecognition();};try{old.stop();}catch(e){startRecognition();}}
+}
+$('liveBtn').addEventListener('click',()=>{
+if(listening)return stopConversation();
+listening=true;startFailures=0;
+$('liveBtn').textContent='■ Остановить разговор';
+$('liveDot').classList.add('on');
+$('liveStatus').textContent='Запускаю микрофон…';
+startRecognition();
+});
+$('repeatBtn').addEventListener('click',()=>{
+if(!lastLiveTranslation)return;
+try{speak(lastLiveTranslation,lastLiveLang);}catch(e){$('liveStatus').textContent=e.message;}
+});
+$('translateBtn').addEventListener('click',async()=>{
+const text=$('sourceText').value.trim();
+if(!text){$('manualStatus').textContent='Сначала напиши текст.';return;}
+const s=$('sourceLang').value,t=$('targetLang').value;
+$('translateBtn').disabled=true;
+$('manualStatus').textContent='Перевожу…';
+try{
+lastManualTranslation=await translate(text,s,t);
+lastManualLang=langTag(t);
+$('result').textContent=lastManualTranslation;
+$('manualStatus').textContent='Готово';
+}catch(e){$('manualStatus').textContent=e.message;}
+finally{$('translateBtn').disabled=false;}
+});
+$('dictateBtn').addEventListener('click',()=>{
+const SR=getRecognition();
+if(!SR){$('manualStatus').textContent='Диктовка не поддерживается. Используй микрофон клавиатуры.';return;}
+const rec=new SR();
+rec.lang=langTag($('sourceLang').value);
+rec.interimResults=false;
+rec.onresult=e=>{$('sourceText').value=e.results[0][0].transcript;$('manualStatus').textContent='Распознано. Нажми «Перевести».';};
+rec.onerror=e=>{$('manualStatus').textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')?'Нет доступа к микрофону.':'Не удалось распознать речь.';};
+try{rec.start();$('manualStatus').textContent='Слушаю…';}catch(e){$('manualStatus').textContent='Не удалось включить микрофон.';}
+});
+$('speakBtn').addEventListener('click',()=>{
+if(!lastManualTranslation)return;
+try{speak(lastManualTranslation,lastManualLang);}catch(e){$('manualStatus').textContent=e.message;}
+});
+$('copyBtn').addEventListener('click',async()=>{
+if(!lastManualTranslation)return;
+try{await navigator.clipboard.writeText(lastManualTranslation);$('manualStatus').textContent='Скопировано.';}catch(e){$('manualStatus').textContent='Не удалось скопировать.';}
+});
+</script>
+</body>
+</html>
